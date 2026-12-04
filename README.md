@@ -23,7 +23,7 @@ Procedência, versão, checksum e instruções de atualização: [`biblia/blivre
 
 ## Narração em áudio
 
-O botão **"🔊 Contar a história"** toca a narração gravada de cada cena (`audio/pt-BR/<livro>/<cap>-<cena>.mp3`) e passa sozinho para a cena seguinte. Todos ouvem a mesma voz em qualquer aparelho.
+O botão **"🔊 Contar a história"** toca a narração gravada de cada cena (`audio/pt-BR/<livro>/<cap>-<cena>.mp3`) e passa sozinho para a cena seguinte, depois para o próximo capítulo e o próximo livro, até a pessoa tocar em "Parar". Enquanto narra, mantém a tela do celular ligada (Screen Wake Lock) e mostra controles na tela de bloqueio (Media Session). Todos ouvem a mesma voz em qualquer aparelho.
 
 - **Voz padrão: "cadu solene"**: voz masculina **cadu** do [Piper](https://github.com/OHF-Voice/piper1-gpl) (`pt_BR-cadu-medium`), licença **CC0**, gratuita. Tem fala pausada, tom 14% mais grave, graves reforçados e leve ambiência.
 - **Geração:** `pip install piper-tts` (requer ffmpeg) e `python3 scripts/gerar-narracao.py`. É incremental: só regera as cenas cujo texto mudou. O modelo (~63 MB) é baixado para `~/.cache` e conferido por SHA-256; não é versionado.

@@ -310,6 +310,36 @@
 
   let limparCapitulo = null;
 
+  /* Narração contínua: ao terminar a última cena, segue para o próximo capítulo (e de um livro para o
+   * seguinte) e continua narrando sozinha, até a pessoa tocar em "Parar". */
+  let continuarEm = null; // 'livro/cap' que deve começar a narrar sozinho ao abrir
+  /* Mantém a tela ligada enquanto narra (Screen Wake Lock API), para o celular não bloquear no meio. */
+  const Tela = {
+    trava: null, ativa: false,
+    async ligar() {
+      this.ativa = true;
+      try {
+        if ('wakeLock' in navigator && !this.trava) {
+          this.trava = await navigator.wakeLock.request('screen');
+          this.trava.addEventListener('release', () => { this.trava = null; });
+        }
+      } catch (e) { /* sem permissão (ex.: bateria fraca): o áudio segue como mídia do sistema */ }
+    },
+    desligar() { this.ativa = false; if (this.trava) { this.trava.release().catch(() => {}); this.trava = null; } },
+  };
+  // o navegador solta a trava quando a aba some; ao voltar, pede de novo se ainda estiver narrando
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Tela.ativa) Tela.ligar(); });
+  /* Controles de mídia do sistema (tela de bloqueio/notificação), que também ajudam o áudio a continuar
+   * com a tela apagada (Media Session API). */
+  function sessaoMidia(info, acoes = {}) {
+    if (!('mediaSession' in navigator)) return;
+    try { navigator.mediaSession.metadata = info && typeof MediaMetadata !== 'undefined' ? new MediaMetadata(info) : null; } catch (e) { /* ignora */ }
+    try { navigator.mediaSession.playbackState = info ? 'playing' : 'none'; } catch (e) { /* ignora */ }
+    for (const acao of ['play', 'pause', 'stop', 'nexttrack', 'previoustrack']) {
+      try { navigator.mediaSession.setActionHandler(acao, acoes[acao] || null); } catch (e) { /* ação não suportada */ }
+    }
+  }
+
   async function viewCapitulo(id, c, params = new URLSearchParams()) {
     const l = porId[id];
     if (!l || !(c >= 1 && c <= l.capitulos)) return viewNaoEncontrado();
@@ -332,6 +362,7 @@
     const mig = migalhas({ href: '#/', txt: t('migalha.inicio') }, { href: `#/livro/${id}`, txt: nome(l) }, { txt: t('migalha.capitulo', { n: I18N.numero(c) }) });
 
     if (!cap) {
+      if (continuarEm) { continuarEm = null; Tela.desligar(); sessaoMidia(null); } // fim do conteúdo publicado
       app.innerHTML = `<div class="container">${mig}
         <div class="capitulo-topo"><h1>${esc(nome(l))} ${c}</h1></div>
         <div class="palco">${ILUSTRA.render(l.testamento === 'AT' ? CAPA_AT : CAPA_NT)}</div>
@@ -426,16 +457,43 @@
       if (atual < cenas.length - 1) mostrar(atual + 1);
       else if (proximo) location.hash = `#/livro/${proximo.id}/${proximo.c}`;
     }
-    function pararContar() { contando = false; Gravacao.parar(); Voz.parar(); btnContar.textContent = t('cap.contar'); }
+    /* parada pedida pela pessoa: encerra tudo, inclusive a continuação para o próximo capítulo */
+    function pararContar() {
+      contando = false; continuarEm = null;
+      Gravacao.parar(); Voz.parar(); Tela.desligar(); sessaoMidia(null);
+      btnContar.textContent = t('cap.contar');
+    }
+    function iniciarContar() {
+      contando = true; btnContar.textContent = t('cap.parar');
+      Tela.ligar();
+      sessaoMidia({ title: `${nome(l)} ${c}: ${cap.titulo}`, artist: 'In Lumen', album: nome(l) }, {
+        pause: pararContar, stop: pararContar,
+        play: () => { if (!contando) iniciarContar(); },
+        nexttrack: () => { if (contando) { Gravacao.parar(); Voz.parar(); irParaProxima(atual); } },
+        previoustrack: () => { if (contando) { Gravacao.parar(); Voz.parar(); mostrar(atual - 1); narrarAtual(); } },
+      });
+      narrarAtual();
+    }
+    /* ao fim de uma cena: próxima cena; ao fim do capítulo, segue para o próximo capítulo narrando */
+    function irParaProxima(cena) {
+      if (!contando || cena !== atual) return;
+      if (atual < cenas.length - 1) {
+        mostrar(atual + 1);
+        // com áudio gravado, emenda direto (timers ficam lentos com a tela apagada); na voz do aparelho, pausa curta
+        if (gravacaoDisponivel(atual)) narrarAtual(); else setTimeout(narrarAtual, 600);
+      } else if (proximo) {
+        continuarEm = `${proximo.id}/${proximo.c}`;
+        contando = false;
+        location.hash = `#/livro/${proximo.id}/${proximo.c}`;
+      } else pararContar();
+    }
+    const gravacaoDisponivel = (cena) => usarGravacao && NARRACAO.tem(idioma, `${id}/${c}/${cena + 1}`);
     function narrarAtual() {
       if (!contando) return;
       const cena = atual;
-      const proxima = () => {
-        if (!contando || cena !== atual) return;
-        if (atual < cenas.length - 1) { mostrar(atual + 1); setTimeout(narrarAtual, 600); } else pararContar();
-      };
+      const proxima = () => irParaProxima(cena);
       const pelaVozDoAparelho = () => { if (contando && cena === atual) Voz.falar(cenas[cena].texto, idioma, proxima); };
-      if (usarGravacao && NARRACAO.tem(idioma, `${id}/${c}/${cena + 1}`)) Gravacao.tocar(`audio/${idioma}/${id}/${c}-${cena + 1}.mp3`, proxima, pelaVozDoAparelho);
+      if (gravacaoDisponivel(cena)) Gravacao.tocar(`audio/${idioma}/${id}/${c}-${cena + 1}.mp3`, proxima, pelaVozDoAparelho);
       else pelaVozDoAparelho();
     }
 
@@ -444,7 +502,7 @@
     pontos.forEach((p) => (p.onclick = () => { pararContar(); mostrar(+p.dataset.i); }));
     btnContar.onclick = () => {
       if (contando) return pararContar();
-      contando = true; btnContar.textContent = t('cap.parar'); narrarAtual();
+      iniciarContar();
     };
     chk.onchange = () => marcarLido(id, c, chk.checked);
     const rtl = I18N.info().dir === 'rtl';
@@ -464,9 +522,18 @@
       if (rtl) dx = -dx;
       if (Math.abs(dx) > 50) { pararContar(); dx < 0 ? avancar() : mostrar(atual - 1); }
     });
-    limparCapitulo = () => { document.removeEventListener('keydown', teclas); pararContar(); };
+    // ao sair do capítulo: se a narração vai continuar no próximo, mantém a tela ligada e a continuação
+    limparCapitulo = () => {
+      document.removeEventListener('keydown', teclas);
+      contando = false; Gravacao.parar(); Voz.parar();
+      if (!continuarEm) { Tela.desligar(); sessaoMidia(null); }
+      btnContar.textContent = t('cap.contar');
+    };
     const cenaInicial = parseInt(params.get('cena'), 10);
     mostrar(cenaInicial >= 1 ? cenaInicial - 1 : 0);
+    // chegou aqui pela narração contínua: começa a narrar sozinho (a página já teve interação da pessoa)
+    if (continuarEm === `${id}/${c}`) { continuarEm = null; iniciarContar(); }
+    else if (continuarEm) { continuarEm = null; Tela.desligar(); sessaoMidia(null); } // a pessoa foi para outro lugar
   }
 
   /* ================= LEITOR DA BÍBLIA ================= */
@@ -612,6 +679,7 @@
   /* ---------- roteador ---------- */
   async function rotear() {
     if (limparCapitulo) { limparCapitulo(); limparCapitulo = null; }
+    if (continuarEm && !/^#\/livro\/[^/]+\/\d+/.test(location.hash)) { continuarEm = null; Tela.desligar(); sessaoMidia(null); }
     const [caminho, consulta] = location.hash.replace(/^#\/?/, '').split('?');
     const partes = caminho.split('/').filter(Boolean);
     const params = new URLSearchParams(consulta || '');
