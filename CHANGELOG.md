@@ -9,6 +9,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 Cada pull request que muda o portal acrescenta uma nova versão no topo.
 
+## [0.9.0] - 2026-12-04
+
+### Adicionado
+- **Narração contínua:** ao terminar a última cena, "Contar a história" segue sozinho para o próximo capítulo, e do fim de um livro para o início do seguinte (ex.: Gênesis 50 → Êxodo 1), até a pessoa tocar em "Parar". No fim do conteúdo publicado, encerra.
+- **Tela ligada durante a narração** (Screen Wake Lock), para o celular não bloquear por inatividade no meio da história; a tela é liberada ao parar.
+- **Controles de mídia do sistema** (Media Session): o capítulo narrado aparece na tela de bloqueio e na notificação, com pausar, avançar e voltar, o que também ajuda o áudio a continuar com a tela apagada.
+
+### Corrigido
+- A narração parava no fim de cada capítulo.
+- Entre cenas com áudio gravado, a próxima começa imediatamente, sem depender de temporizadores que o Android desacelera com a tela apagada.
+
 ## [0.8.0] - 2026-12-04
 
 ### Adicionado
