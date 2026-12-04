@@ -63,6 +63,7 @@ O workflow `.github/workflows/pages.yml` valida todo PR para a `main` e, após o
 | Job `publicar` falha em segundos, **sem passos e sem log** | Regra de proteção do ambiente `github-pages` não permite a branch | Pedir ao usuário: Settings → Environments → `github-pages` → Deployment branches → incluir `main` |
 | `deploy-pages` falha com "Fetching artifact metadata failed" ou "No artifacts named github-pages" | Instabilidade transitória do GitHub: o artefato ainda não estava visível | Disparar um **run novo**: `gh api -X POST repos/nosreteq/inlumen/actions/workflows/pages.yml/dispatches -f ref=main`. **Não** reexecute o job no mesmo run (rerun): o rerun envia um 2º artefato no mesmo run e falha com "Multiple artifacts named github-pages" |
 | "Multiple artifacts named github-pages" | Foi usado rerun no mesmo run | Disparar um run novo (`dispatches`), como acima |
+| `validar` acusa "áudio desatualizado" | O `texto` de uma cena mudou depois da gravação | `python3 scripts/gerar-narracao.py` (incremental), commitar `audio/` e repetir |
 | `validar` falha | Erro real de conteúdo ou código | Ler o log (`gh api repos/nosreteq/inlumen/actions/jobs/<job_id>/logs | tail -50`), corrigir localmente e repetir a partir do passo 1 |
 
 Ao terminar, informe ao usuário o link do PR, o resultado do CI e do deploy e o link do site.

@@ -201,7 +201,38 @@ if (!I18N || !BIBLIA || !ILUSTRA || !CONTEUDO || !TB || !VERSICULOS) {
   console.log(`Conteúdo: ${nCaps} capítulo(s), ${nCenas} cena(s) validados.`);
 }
 
-/* ---------- 4. arquivos referenciados no index.html ---------- */
+/* ---------- 4. narração em áudio (scripts/gerar-narracao.py) ---------- */
+if (BIBLIA && CONTEUDO) {
+  const crypto = require('crypto');
+  for (const idioma of fs.existsSync(path.join(RAIZ, 'audio')) ? fs.readdirSync(path.join(RAIZ, 'audio')) : []) {
+    const pasta = path.join(RAIZ, 'audio', idioma), arqMan = path.join(pasta, 'manifesto.json');
+    if (!fs.existsSync(arqMan)) { erro(`audio/${idioma}: falta manifesto.json`); continue; }
+    const man = JSON.parse(fs.readFileSync(arqMan, 'utf8'));
+    // o índice lido pelo site deve listar exatamente as cenas do manifesto
+    const ctxIdx = { NARRACAO: { registrar(_, l) { this.l = l; } } };
+    try { vm.runInNewContext(fs.readFileSync(path.join(pasta, 'indice.js'), 'utf8'), ctxIdx); } catch (e) { erro(`audio/${idioma}/indice.js: ${e.message}`); }
+    const noIndice = new Set(ctxIdx.NARRACAO.l || []);
+    let ok = 0, faltam = [];
+    for (const l of BIBLIA.livros.filter((x) => x.idiomas.includes(idioma))) {
+      const dados = CONTEUDO.obter(l.id, idioma);
+      for (const [n, cap] of Object.entries(dados?.capitulos || {})) {
+        cap.cenas.forEach((cn, i) => {
+          const k = `${l.id}/${n}/${i + 1}`, hashAtual = crypto.createHash('sha256').update(`${man.voz}|${cn.texto}`).digest('hex').slice(0, 16);
+          if (!man.cenas[k]) { faltam.push(k); return; }
+          if (man.cenas[k] !== hashAtual) erro(`audio ${k}: áudio desatualizado (o texto da cena mudou). Rode: python3 scripts/gerar-narracao.py`);
+          else if (!fs.existsSync(path.join(pasta, l.id, `${n}-${i + 1}.mp3`))) erro(`audio ${k}: falta audio/${idioma}/${l.id}/${n}-${i + 1}.mp3`);
+          else ok++;
+          if (!noIndice.has(k)) erro(`audio/${idioma}/indice.js não lista ${k}`);
+        });
+      }
+    }
+    for (const k of Object.keys(man.cenas)) if (!noIndice.has(k)) erro(`audio/${idioma}/indice.js não lista ${k} (presente no manifesto)`);
+    if (faltam.length) avisos.push(`audio/${idioma}: ${faltam.length} cena(s) sem áudio gravado (usam a voz do aparelho), ex.: ${faltam.slice(0, 3).join(', ')}. Rode: python3 scripts/gerar-narracao.py`);
+    console.log(`Narração ${idioma}: ${ok} cena(s) com áudio atualizado.`);
+  }
+}
+
+/* ---------- 5. arquivos referenciados no index.html ---------- */
 const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 for (const [, ref] of html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) {
   if (!fs.existsSync(path.join(RAIZ, ref))) erro(`index.html referencia ${ref}, que não existe`);

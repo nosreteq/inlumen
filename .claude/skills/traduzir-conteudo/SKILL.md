@@ -48,6 +48,16 @@ Quando o idioma está registrado em `DISPONIVEIS`, o site usa **o arquivo inteir
    - as chaves `sobre.*` aceitam HTML simples (`<strong>`, `<em>`).
 3. Se souber os nomes canônicos, adicione os 66 nomes em `NOMES['<codigo>']`, separados por `|`, na ordem de `js/livros.js`. O validador exige exatamente 66.
 
+## Narração em outros idiomas
+
+A narração gravada (`audio/<idioma>/`) existe hoje só para **pt-BR**, com a voz padrão do projeto ("cadu solene", ver a skill `escrever-capitulos`, etapa 6). Nos outros idiomas, o botão "Contar a história" usa a voz do aparelho, preferindo uma voz masculina, com tom grave e fala pausada.
+
+Para gravar a narração de outro idioma:
+- escolha uma voz **gratuita, de licença livre e masculina**, com perfil próximo ao da voz padrão;
+- gere amostras e meça a frequência fundamental, deixando a escolha final para o usuário ouvir;
+- **nunca** imite a voz de uma pessoa real;
+- depois, generalize `scripts/gerar-narracao.py`, que hoje tem `IDIOMA = 'pt-BR'`, para receber o idioma e a voz como parâmetros.
+
 ## Validar
 
 ```bash

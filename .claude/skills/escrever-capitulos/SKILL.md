@@ -89,7 +89,29 @@ Palco de 800×450; o chão fica em y≈360; os personagens têm os pés em `(x, 
 - Prefira os elementos existentes. Se faltar um elemento essencial (ex.: sarça ardente, tábuas da lei), adicione-o em `js/ilustracoes.js` seguindo o padrão das funções (SVG centrado na base, sem dependências), documente-o no `README.md` e avise o usuário.
 - Varie fundos e enquadramentos entre as cenas e use animações com moderação (`surgir` na entrada, `andar` em viagens, `brilhar` na luz).
 
-## 6. Publicar o livro e validar
+## 6. Narração em áudio (voz padrão do projeto)
+
+Toda cena tem narração gravada em MP3, tocada pelo botão "🔊 Contar a história". Assim todos ouvem a mesma voz em qualquer aparelho; os celulares Android, por exemplo, só oferecem a voz padrão do sistema, normalmente feminina.
+
+**Voz padrão: "cadu solene"**, escolhida pelo usuário:
+- voz **cadu** do Piper (`pt_BR-cadu-medium`), gratuita, licença **CC0**;
+- masculina, com fala pausada, tom 14% mais grave, graves reforçados e leve ambiência, no estilo de um narrador mais velho e solene;
+- todos os parâmetros ficam no dicionário `VOZ` de `scripts/gerar-narracao.py`.
+
+**Regras:**
+- **Gere a narração sempre que criar ou alterar o `texto` de uma cena.** O CI reprova áudio desatualizado, porque o site estaria lendo um texto antigo.
+  ```bash
+  pip install piper-tts          # uma vez; requer ffmpeg
+  python3 scripts/gerar-narracao.py              # incremental: só o que mudou
+  python3 scripts/gerar-narracao.py --livro <id> # só um livro
+  ```
+  Commite os MP3 de `audio/pt-BR/<livro>/`, o `manifesto.json` e o `indice.js`.
+- **Não troque a voz de cenas isoladas.** Para mudar a voz do projeto, só a pedido do usuário: altere `VOZ`, rode com `--tudo` e regere todas as cenas.
+- **Nunca imite a voz de uma pessoa real** (ex.: narradores famosos), nem por clonagem nem por ajuste. Isso envolve direito de personalidade. Ofereça o *estilo* (grave, pausado, solene), não a identidade.
+- Para avaliar vozes novas, gere amostras da mesma cena e meça a frequência fundamental (masculina ≈ 85–155 Hz). O nome da voz não garante o gênero. Use só vozes de licença livre (CC0 ou CC BY) e deixe a escolha para o usuário ouvir.
+- O texto da narração é o `texto` da cena: escreva pensando também em ser ouvido. Frases curtas e pontuação clara ajudam a voz sintética.
+
+## 7. Publicar o livro e validar
 
 1. Registre o idioma em `js/livros.js`: `DISPONIVEIS = { …, <id>: ['pt-BR'] }`.
 2. Rode a validação e corrija **todos** os erros e avisos de cobertura e grafia. Depois confira os números (idades, quantidades, durações) contra o texto e revise cada item apontado:
@@ -100,7 +122,7 @@ Palco de 800×450; o chão fica em y≈360; os personagens têm os pés em `(x, 
    Releia também, versículo a versículo, as afirmações que não são números (quem fez o quê, onde, em que ordem). Na revisão de Gênesis, por exemplo, apareceu "Ninrode fundou Nínive", quando a BLIVRE diz que foi Assur (Gn 10:11).
 3. Confira no navegador (Playwright já está instalado): sirva com `python3 -m http.server`, abra `#/livro/<id>/<n>`, percorra as cenas, abra "Ler na Bíblia" e verifique se não há erros de console nem personagens sobrepostos ou fora do palco. Veja uma ou duas capturas de tela.
 4. Para livros grandes, trabalhe em lotes (ex.: 10 capítulos), validando a cada lote. O livro aparece como disponível assim que estiver em `DISPONIVEIS`; capítulos ainda não escritos mostram "em preparação".
-5. Registre a mudança no `CHANGELOG.md` e publique com a skill `publicar`.
+5. Gere a narração em áudio (etapa 6), registre a mudança no `CHANGELOG.md` e publique com a skill `publicar`.
 
 ## Checklist por capítulo
 
@@ -111,4 +133,5 @@ Palco de 800×450; o chão fica em y≈360; os personagens têm os pés em `(x, 
 - [ ] Deus aparece só como `luz`
 - [ ] `versiculo` com a referência de um versículo marcante
 - [ ] "Veja também" revisado em cada cena; `veja` fixado onde há promessa ↔ cumprimento, citação AT ↔ NT ou paralelo
+- [ ] Narração gerada (`gerar-narracao.py`) e ouvida em pelo menos uma cena
 - [ ] Conferido visualmente no navegador

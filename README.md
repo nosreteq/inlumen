@@ -21,6 +21,15 @@ Todo o projeto usa como base a **Bíblia Livre**, uma atualização da traduçã
 
 Procedência, versão, checksum e instruções de atualização: [`biblia/blivre/LEIAME.md`](biblia/blivre/LEIAME.md).
 
+## Narração em áudio
+
+O botão **"🔊 Contar a história"** toca a narração gravada de cada cena (`audio/pt-BR/<livro>/<cap>-<cena>.mp3`) e passa sozinho para a cena seguinte. Todos ouvem a mesma voz em qualquer aparelho.
+
+- **Voz padrão: "cadu solene"**: voz masculina **cadu** do [Piper](https://github.com/OHF-Voice/piper1-gpl) (`pt_BR-cadu-medium`), licença **CC0**, gratuita. Tem fala pausada, tom 14% mais grave, graves reforçados e leve ambiência.
+- **Geração:** `pip install piper-tts` (requer ffmpeg) e `python3 scripts/gerar-narracao.py`. É incremental: só regera as cenas cujo texto mudou. O modelo (~63 MB) é baixado para `~/.cache` e conferido por SHA-256; não é versionado.
+- **Controle:** `audio/pt-BR/manifesto.json` guarda o hash de cada texto. O CI reprova áudio desatualizado e avisa sobre cenas sem áudio.
+- **Reserva:** idiomas ou cenas sem áudio usam a voz do aparelho (Web Speech API), preferindo uma voz masculina.
+
 ## Leitor da Bíblia e referências cruzadas
 
 O item **Bíblia** do menu abre o texto completo da BLIVRE dentro do portal:
@@ -99,6 +108,9 @@ scripts/importar-biblia.js importa uma tradução no formato VPL (eBible.org)
 scripts/importar-referencias.js importa as referências cruzadas (OpenBible.info)
 scripts/validar.js         validação usada no CI
 scripts/conferir-numeros.js revisão: números das histórias × texto da BLIVRE
+scripts/gerar-narracao.py  gera a narração em áudio (Piper, voz "cadu solene")
+scripts/listar-cenas.js    lista as cenas em JSON (usado pelo gerador)
+audio/<idioma>/            narração gravada: MP3 por cena + manifesto.json + indice.js
 js/ilustracoes.js          motor de ilustrações (fundos + ~50 elementos SVG animados)
 js/app.js                  rotas (#/, #/livro/<id>, #/livro/<id>/<cap>, #/sobre) e telas
 conteudo/<idioma>/<id>.js  conteúdo de cada livro, por idioma (carregado sob demanda)
