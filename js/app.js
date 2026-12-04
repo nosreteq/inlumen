@@ -107,10 +107,45 @@
   const avisoTraducao = (idiomaConteudo) => idiomaConteudo && idiomaConteudo !== I18N.atual
     ? `<div class="aviso" lang="${I18N.atual}">🌐 ${esc(t('cap.semTraducao', { idioma: I18N.info().nome, original: I18N.nomeIdioma(idiomaConteudo) }))}</div>` : '';
 
-  /* ---------- narração por voz (Web Speech API) ---------- */
-  /* As vozes vêm do navegador/sistema de quem acessa. Preferimos uma voz masculina (nomes conhecidos de
-   * vozes masculinas no Windows, macOS/iOS, Android e Edge), com tom grave e fala pausada, para soar como
-   * um narrador mais velho. A pessoa pode escolher outra voz no seletor ao lado de "Contar a história". */
+  /* ---------- narração ---------- */
+  /* Padrão: áudio gravado de cada cena (audio/<idioma>/<livro>/<cap>-<cena>.mp3), gerado por
+   * scripts/gerar-narracao.py com a voz do projeto (Piper "cadu", CC0, mais grave e pausada), igual em
+   * qualquer aparelho. O áudio gravado só é usado quando o idioma da interface é o mesmo do áudio (hoje,
+   * só pt-BR): em qualquer outro idioma escolhido no site, a narração fica com a voz do navegador.
+   * Reserva: cenas sem áudio também usam a voz do aparelho (Web Speech API), preferindo uma voz
+   * masculina, com tom grave e fala pausada. */
+  window.NARRACAO = window.NARRACAO || {
+    _d: {},
+    registrar(idioma, cenas) { this._d[idioma] = new Set(cenas); },
+    tem(idioma, chave) { return !!this._d[idioma] && this._d[idioma].has(chave); },
+  };
+  const carregandoNarracao = {};
+  function carregarNarracao(idioma) {
+    if (NARRACAO._d[idioma]) return Promise.resolve();
+    if (!carregandoNarracao[idioma]) {
+      carregandoNarracao[idioma] = new Promise((ok) => {
+        const s = document.createElement('script');
+        s.src = `audio/${idioma}/indice.js`;
+        s.onload = s.onerror = () => ok(); // sem índice = sem áudio gravado para o idioma
+        document.head.appendChild(s);
+      });
+    }
+    return carregandoNarracao[idioma];
+  }
+  const Gravacao = {
+    audio: typeof Audio !== 'undefined' ? new Audio() : null,
+    /* toca o arquivo; chama aoTerminar no fim, ou aoFalhar se não for possível tocar */
+    tocar(url, aoTerminar, aoFalhar) {
+      const a = this.audio;
+      if (!a) return aoFalhar();
+      a.onended = aoTerminar;
+      a.onerror = () => { a.onerror = null; aoFalhar(); };
+      a.src = url;
+      const p = a.play();
+      if (p && p.catch) p.catch((e) => { if (e && e.name !== 'AbortError') aoFalhar(); });
+    },
+    parar() { if (this.audio) { this.audio.onended = this.audio.onerror = null; this.audio.pause(); } },
+  };
   const NOMES_MASC = 'daniel|antonio|ant[oô]nio|felipe|ricardo|duarte|humberto|donato|j[uú]lio|val[eé]rio|f[aá]bio|nicolau|cristiano|' +
     'david|mark|guy|george|ryan|fred|alex|thomas|jorge|pablo|[aá]lvaro|diego|juan|henri|paul|claude|stefan|conrad|markus|' +
     'luca|cosimo|pavel|dmitri|dmitry|ichiro|keita|kangkang|yunxi|yunyang|hemant|madhur|naayf|hamed|male|masculin[oa]?|homem';
@@ -120,7 +155,6 @@
   const RE_MASC = casa(NOMES_MASC), RE_FEM = casa(NOMES_FEM);
   const Voz = {
     ok: 'speechSynthesis' in window,
-    CHAVE: 'inlumen:voz',
     TOM: 0.8,       // mais grave (1 = normal)
     VELOCIDADE: 0.88, // mais pausada
     /* vozes disponíveis para o idioma do texto (mesmo idioma-base: pt-BR, pt-PT…) */
@@ -129,13 +163,9 @@
       const base = lang.split('-')[0];
       return speechSynthesis.getVoices().filter((v) => (v.lang || '').replace('_', '-').split('-')[0] === base);
     },
-    preferida() { try { return localStorage.getItem(this.CHAVE) || ''; } catch (e) { return ''; } },
-    definir(nome) { try { nome ? localStorage.setItem(this.CHAVE, nome) : localStorage.removeItem(this.CHAVE); } catch (e) { /* ignora */ } },
     /* pontua cada voz: masculina conhecida (+10), feminina conhecida (−10), mesmo idioma exato (+3) */
     vozPara(lang) {
       const vs = this.vozes(lang);
-      const escolhida = vs.find((v) => v.name === this.preferida());
-      if (escolhida) return escolhida;
       const nota = (v) => (RE_MASC.test(v.name) ? 10 : 0) - (RE_FEM.test(v.name) ? 10 : 0) + ((v.lang || '').replace('_', '-') === lang ? 3 : 0);
       return vs.slice().sort((a, b) => nota(b) - nota(a))[0] || null;
     },
@@ -331,11 +361,7 @@
         <button class="botao" id="ant">${t('cap.anterior')}</button>
         <button class="botao primario" id="prox"></button>
         <div class="pontos" role="tablist">${cenas.map((_, i) => `<button role="tab" aria-label="${esc(t('cap.cena', { n: i + 1, total: cenas.length }))}" data-i="${i}"></button>`).join('')}</div>
-        <span class="grupo-voz">
-          <button class="botao" id="contar" title="${esc(t('cap.contarDica'))}">${t('cap.contar')}</button>
-          <label class="seletor-voz" title="${esc(t('cap.voz'))}" hidden><span aria-hidden="true">🎙️</span>
-            <select id="voz" aria-label="${esc(t('cap.voz'))}"></select></label>
-        </span>
+        <button class="botao" id="contar" title="${esc(t('cap.contarDica'))}">${t('cap.contar')}</button>
       </div>
       <div class="blocos"${lang}>
         ${cap.licao ? `<div class="bloco"><h3${attrsUI()}>${t('cap.refletir')}</h3><p>${esc(cap.licao)}</p></div>` : ''}
@@ -355,23 +381,9 @@
     const btnAnt = app.querySelector('#ant'), btnProx = app.querySelector('#prox'), btnContar = app.querySelector('#contar');
     const contador = app.querySelector('.contador');
     const chk = app.querySelector('#lido');
-    // seletor de voz: lista as vozes do aparelho para o idioma do texto (carregam de forma assíncrona)
-    const selVoz = app.querySelector('#voz'), rotVoz = app.querySelector('.seletor-voz');
-    function preencherVozes() {
-      const vs = Voz.vozes(idioma);
-      rotVoz.hidden = !vs.length;
-      if (!vs.length) return;
-      const auto = Voz.vozPara(idioma);
-      selVoz.innerHTML = `<option value="">${esc(t('cap.vozAuto'))}${auto && !Voz.preferida() ? ' · ' + esc(auto.name) : ''}</option>` +
-        vs.map((v) => `<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');
-      selVoz.value = vs.some((v) => v.name === Voz.preferida()) ? Voz.preferida() : '';
-    }
-    if (Voz.ok) { preencherVozes(); speechSynthesis.addEventListener('voiceschanged', preencherVozes); }
-    selVoz.onchange = () => {
-      Voz.definir(selVoz.value);
-      preencherVozes();
-      if (contando) { Voz.parar(); narrarAtual(); } // aplica a nova voz já na cena atual
-    };
+    // áudio gravado só quando a interface está no mesmo idioma do áudio; nos demais idiomas, voz do navegador
+    const usarGravacao = I18N.atual === idioma;
+    if (usarGravacao) carregarNarracao(idioma); // índice das cenas com áudio gravado (antes do primeiro clique)
     let atual = 0, contando = false;
 
     function mostrar(i) {
@@ -414,13 +426,17 @@
       if (atual < cenas.length - 1) mostrar(atual + 1);
       else if (proximo) location.hash = `#/livro/${proximo.id}/${proximo.c}`;
     }
-    function pararContar() { contando = false; Voz.parar(); btnContar.textContent = t('cap.contar'); }
+    function pararContar() { contando = false; Gravacao.parar(); Voz.parar(); btnContar.textContent = t('cap.contar'); }
     function narrarAtual() {
       if (!contando) return;
-      Voz.falar(cenas[atual].texto, idioma, () => {
-        if (!contando) return;
+      const cena = atual;
+      const proxima = () => {
+        if (!contando || cena !== atual) return;
         if (atual < cenas.length - 1) { mostrar(atual + 1); setTimeout(narrarAtual, 600); } else pararContar();
-      });
+      };
+      const pelaVozDoAparelho = () => { if (contando && cena === atual) Voz.falar(cenas[cena].texto, idioma, proxima); };
+      if (usarGravacao && NARRACAO.tem(idioma, `${id}/${c}/${cena + 1}`)) Gravacao.tocar(`audio/${idioma}/${id}/${c}-${cena + 1}.mp3`, proxima, pelaVozDoAparelho);
+      else pelaVozDoAparelho();
     }
 
     btnAnt.onclick = () => { pararContar(); mostrar(atual - 1); };
@@ -448,7 +464,7 @@
       if (rtl) dx = -dx;
       if (Math.abs(dx) > 50) { pararContar(); dx < 0 ? avancar() : mostrar(atual - 1); }
     });
-    limparCapitulo = () => { document.removeEventListener('keydown', teclas); if (Voz.ok) speechSynthesis.removeEventListener('voiceschanged', preencherVozes); pararContar(); };
+    limparCapitulo = () => { document.removeEventListener('keydown', teclas); pararContar(); };
     const cenaInicial = parseInt(params.get('cena'), 10);
     mostrar(cenaInicial >= 1 ? cenaInicial - 1 : 0);
   }
@@ -584,7 +600,7 @@
       <p>${t('sobre.p3')}</p>
       <h3>${t('sobre.h3')}</h3>
       <p>${esc(t('sobre.p4', { versao: `${TB.TRADUCOES[TB.PADRAO].nome} (${TB.TRADUCOES[TB.PADRAO].sigla})` }))}</p>
-      <p class="credito-biblia"${attrsIdioma('pt-BR')}>${creditoHtml()}<br>${creditoRefsHtml()}</p>
+      <p class="credito-biblia"${attrsIdioma('pt-BR')}>${creditoHtml()}<br>${creditoRefsHtml()}<br>Narração: voz sintética “cadu” do <a href="https://github.com/OHF-Voice/piper1-gpl" target="_blank" rel="noopener">Piper</a>, licença CC0.</p>
       <p><a class="botao primario" href="#/livro/genesis/1">${esc(t('home.comecar', { livro: nome(porId.genesis) }))}</a></p>
     </div>`;
   }

@@ -9,6 +9,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 Cada pull request que muda o portal acrescenta uma nova versão no topo.
 
+## [0.8.0] - 2026-12-04
+
+### Adicionado
+- **Narração gravada em áudio** para as 252 cenas de Gênesis e Êxodo, com voz masculina de narrador mais velho e solene, **igual em qualquer aparelho** (inclusive Android, onde antes tocava a voz feminina padrão do sistema).
+  - **Voz padrão "cadu solene":** voz *cadu* do Piper, gratuita (CC0), com tom mais grave, fala pausada, graves reforçados e leve ambiência.
+- `scripts/gerar-narracao.py`: geração incremental dos áudios (só regera o que mudou), com manifesto de hashes. Também `scripts/listar-cenas.js`.
+- O CI reprova áudio desatualizado em relação ao texto e avisa sobre cenas sem áudio.
+
+### Alterado
+- "Contar a história" toca os áudios gravados com a interface em **pt-BR**. Com qualquer outro idioma escolhido no site, usa a voz do navegador; ela também é a reserva para cenas sem áudio.
+- Skills: `escrever-capitulos` ganhou a etapa "Narração em áudio" (voz padrão, quando regerar, nunca imitar pessoas reais); `traduzir-conteudo` e `publicar` foram atualizadas.
+
+### Removido
+- O seletor de voz 🎙️ da versão 0.7.0, a pedido: a voz agora é fixa no projeto.
+
 ## [0.7.0] - 2026-12-04
 
 ### Adicionado
