@@ -9,6 +9,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 Cada pull request que muda o portal acrescenta uma nova versão no topo.
 
+## [0.10.0] - 2026-12-04
+
+### Adicionado
+- **Levítico completo:** 27 capítulos e 47 cenas ilustradas, cobrindo todos os 859 versículos, fiéis à Bíblia Livre e com narração gravada na voz padrão. Inclui as ofertas, a consagração dos sacerdotes, Nadabe e Abiú, puro e impuro, o Dia da Expiação, "ame o seu próximo como a si mesmo" (Lv 19), as festas, o Jubileu e as bênçãos da aliança.
+- Elementos de ilustração: cabana de ramos, trombeta de chifre e balança.
+- "Veja também" fixo onde as lições citam o Novo Testamento (ex.: Lv 12 → Lc 2:24; Lv 19 → Mt 22:39; Lv 25 → Lc 4:18-19).
+
+### Corrigido
+- Ilustrações: as folhas das palmeiras apareciam no chão e as espigas de trigo apareciam amontoadas, porque a animação CSS substituía a posição do elemento. Afetava cenas de Gênesis e Êxodo também.
+
 ## [0.9.0] - 2026-12-04
 
 ### Adicionado

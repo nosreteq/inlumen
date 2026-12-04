@@ -56,7 +56,8 @@ O item **Bíblia** do menu abre o texto completo da BLIVRE dentro do portal:
 |---|---|---|
 | Gênesis | 50/50 (154 cenas) | pt-BR |
 | Êxodo | 40/40 (98 cenas) | pt-BR |
-| Demais 64 livros | catálogo pronto, conteúdo pendente | — |
+| Levítico | 27/27 (47 cenas) | pt-BR |
+| Demais 63 livros | catálogo pronto, conteúdo pendente | — |
 
 ## Rodando localmente
 
@@ -176,7 +177,7 @@ C[1] = {
 As cenas são compostas num palco de **800×450**, com o chão em y≈360. Os personagens têm os pés no ponto `(x, y)`.
 
 - **Fundos:** `trevas, aurora, ceu, dia, jardim, noite, deserto, por-do-sol, tempestade, mar, egito, interior, prisao, montanha, fogo, agua`
-- **Elementos:** `pessoa, crianca, anjo, luz, sol, lua, estrelas, nuvem, chuva, agua, rio, peixe, passaro, pomba, arvore, palmeira, flores, trigo, feixe, montanha, colina, serpente, ovelha, leao, camelo, vaca, arca, arco-iris, torre, tenda, altar, fogo, cidade, piramide, poco, escada, palacio, grades, coroa, tunica, saco, taca, pedras, espada-fogo, tocha, trono, cesto, videira, mesa, carroca, moedas, caverna, bebe, coracao, sonho, fala, rotulo`, e os de Êxodo: `sarca, cestinho, tijolos, ra, moscas, gafanhoto, casa` (`sangue`, `luz`), `mar-aberto, coluna` (`fogo`), `mana, rocha` (`agua`), `tabuas` (`quebradas`), `tabernaculo, arca-alianca, candelabro`
+- **Elementos:** `pessoa, crianca, anjo, luz, sol, lua, estrelas, nuvem, chuva, agua, rio, peixe, passaro, pomba, arvore, palmeira, flores, trigo, feixe, montanha, colina, serpente, ovelha, leao, camelo, vaca, arca, arco-iris, torre, tenda, altar, fogo, cidade, piramide, poco, escada, palacio, grades, coroa, tunica, saco, taca, pedras, espada-fogo, tocha, trono, cesto, videira, mesa, carroca, moedas, caverna, bebe, coracao, sonho, fala, rotulo`, e os de Êxodo: `sarca, cestinho, tijolos, ra, moscas, gafanhoto, casa` (`sangue`, `luz`), `mar-aberto, coluna` (`fogo`), `mana, rocha` (`agua`), `tabuas` (`quebradas`), `tabernaculo, arca-alianca, candelabro`, e os de Levítico: `cabana, trombeta, balanca`
 - **Atributos comuns:** `x, y, s` (escala), `anim, atraso, espelho, opacidade`
 - **Animações:** `flutuar, brilhar, balancar, surgir, cair, nadar, voar, pulsar, girar, andar, tremer, piscar, subir`
 - **`pessoa`:** `cor, pele, cabelo, barba, longo, veu, velho, cajado, coroa, halo, listras, triste, bracos` (`baixo|cima|aberto|frente|orando|rosto`), `pose` (`ajoelhado|deitado`), `peitoral` (sumo sacerdote), `brilho` (rosto resplandecente)
