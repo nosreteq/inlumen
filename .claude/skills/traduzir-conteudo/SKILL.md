@@ -50,7 +50,7 @@ Quando o idioma está registrado em `DISPONIVEIS`, o site usa **o arquivo inteir
 
 ## Narração em outros idiomas
 
-A narração gravada (`audio/<idioma>/`) existe hoje só para **pt-BR**, com a voz padrão do projeto ("cadu solene", ver a skill `escrever-capitulos`, etapa 6). Nos outros idiomas, o botão "Contar a história" usa a voz do aparelho, preferindo uma voz masculina, com tom grave e fala pausada.
+A narração gravada (`audio/<idioma>/`) existe hoje só para **pt-BR**, com a voz padrão do projeto ("cadu solene", ver a skill `escrever-capitulos`, etapa 6). **Regra do projeto (pedido do usuário):** com a interface em qualquer idioma diferente de pt-BR, o botão "Contar a história" usa a **voz do navegador**, mesmo quando a história ainda aparece em português por falta de tradução. A voz do navegador prefere uma voz masculina, com tom grave e fala pausada. O áudio gravado só toca quando o idioma da interface é o mesmo do áudio (`I18N.atual === idioma` em `js/app.js`).
 
 Para gravar a narração de outro idioma:
 - escolha uma voz **gratuita, de licença livre e masculina**, com perfil próximo ao da voz padrão;

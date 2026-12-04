@@ -28,7 +28,7 @@ O botão **"🔊 Contar a história"** toca a narração gravada de cada cena (`
 - **Voz padrão: "cadu solene"**: voz masculina **cadu** do [Piper](https://github.com/OHF-Voice/piper1-gpl) (`pt_BR-cadu-medium`), licença **CC0**, gratuita. Tem fala pausada, tom 14% mais grave, graves reforçados e leve ambiência.
 - **Geração:** `pip install piper-tts` (requer ffmpeg) e `python3 scripts/gerar-narracao.py`. É incremental: só regera as cenas cujo texto mudou. O modelo (~63 MB) é baixado para `~/.cache` e conferido por SHA-256; não é versionado.
 - **Controle:** `audio/pt-BR/manifesto.json` guarda o hash de cada texto. O CI reprova áudio desatualizado e avisa sobre cenas sem áudio.
-- **Reserva:** idiomas ou cenas sem áudio usam a voz do aparelho (Web Speech API), preferindo uma voz masculina.
+- **Idiomas:** o áudio gravado só toca com a interface em **pt-BR**. Em qualquer outro idioma escolhido no site, a narração usa a voz do navegador (Web Speech API), preferindo uma voz masculina. O mesmo vale como reserva para cenas sem áudio.
 
 ## Leitor da Bíblia e referências cruzadas
 

@@ -18,7 +18,7 @@ Cada pull request que muda o portal acrescenta uma nova versão no topo.
 - O CI reprova áudio desatualizado em relação ao texto e avisa sobre cenas sem áudio.
 
 ### Alterado
-- "Contar a história" toca os áudios gravados; a voz do aparelho virou reserva para cenas ou idiomas sem áudio.
+- "Contar a história" toca os áudios gravados com a interface em **pt-BR**. Com qualquer outro idioma escolhido no site, usa a voz do navegador; ela também é a reserva para cenas sem áudio.
 - Skills: `escrever-capitulos` ganhou a etapa "Narração em áudio" (voz padrão, quando regerar, nunca imitar pessoas reais); `traduzir-conteudo` e `publicar` foram atualizadas.
 
 ### Removido

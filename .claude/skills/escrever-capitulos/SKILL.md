@@ -109,6 +109,7 @@ Toda cena tem narração gravada em MP3, tocada pelo botão "🔊 Contar a hist�
 - **Não troque a voz de cenas isoladas.** Para mudar a voz do projeto, só a pedido do usuário: altere `VOZ`, rode com `--tudo` e regere todas as cenas.
 - **Nunca imite a voz de uma pessoa real** (ex.: narradores famosos), nem por clonagem nem por ajuste. Isso envolve direito de personalidade. Ofereça o *estilo* (grave, pausado, solene), não a identidade.
 - Para avaliar vozes novas, gere amostras da mesma cena e meça a frequência fundamental (masculina ≈ 85–155 Hz). O nome da voz não garante o gênero. Use só vozes de licença livre (CC0 ou CC BY) e deixe a escolha para o usuário ouvir.
+- O áudio gravado só toca com a interface em pt-BR; nos outros idiomas o site usa a voz do navegador (ver a skill `traduzir-conteudo`).
 - O texto da narração é o `texto` da cena: escreva pensando também em ser ouvido. Frases curtas e pontuação clara ajudam a voz sintética.
 
 ## 7. Publicar o livro e validar

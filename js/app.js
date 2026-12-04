@@ -110,8 +110,10 @@
   /* ---------- narração ---------- */
   /* Padrão: áudio gravado de cada cena (audio/<idioma>/<livro>/<cap>-<cena>.mp3), gerado por
    * scripts/gerar-narracao.py com a voz do projeto (Piper "cadu", CC0, mais grave e pausada), igual em
-   * qualquer aparelho. Reserva: cenas ou idiomas sem áudio usam a voz do aparelho (Web Speech API),
-   * preferindo uma voz masculina, com tom grave e fala pausada. */
+   * qualquer aparelho. O áudio gravado só é usado quando o idioma da interface é o mesmo do áudio (hoje,
+   * só pt-BR): em qualquer outro idioma escolhido no site, a narração fica com a voz do navegador.
+   * Reserva: cenas sem áudio também usam a voz do aparelho (Web Speech API), preferindo uma voz
+   * masculina, com tom grave e fala pausada. */
   window.NARRACAO = window.NARRACAO || {
     _d: {},
     registrar(idioma, cenas) { this._d[idioma] = new Set(cenas); },
@@ -379,7 +381,9 @@
     const btnAnt = app.querySelector('#ant'), btnProx = app.querySelector('#prox'), btnContar = app.querySelector('#contar');
     const contador = app.querySelector('.contador');
     const chk = app.querySelector('#lido');
-    carregarNarracao(idioma); // índice das cenas com áudio gravado (antes do primeiro clique)
+    // áudio gravado só quando a interface está no mesmo idioma do áudio; nos demais idiomas, voz do navegador
+    const usarGravacao = I18N.atual === idioma;
+    if (usarGravacao) carregarNarracao(idioma); // índice das cenas com áudio gravado (antes do primeiro clique)
     let atual = 0, contando = false;
 
     function mostrar(i) {
@@ -431,7 +435,7 @@
         if (atual < cenas.length - 1) { mostrar(atual + 1); setTimeout(narrarAtual, 600); } else pararContar();
       };
       const pelaVozDoAparelho = () => { if (contando && cena === atual) Voz.falar(cenas[cena].texto, idioma, proxima); };
-      if (NARRACAO.tem(idioma, `${id}/${c}/${cena + 1}`)) Gravacao.tocar(`audio/${idioma}/${id}/${c}-${cena + 1}.mp3`, proxima, pelaVozDoAparelho);
+      if (usarGravacao && NARRACAO.tem(idioma, `${id}/${c}/${cena + 1}`)) Gravacao.tocar(`audio/${idioma}/${id}/${c}-${cena + 1}.mp3`, proxima, pelaVozDoAparelho);
       else pelaVozDoAparelho();
     }
 
