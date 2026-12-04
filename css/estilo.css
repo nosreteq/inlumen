@@ -98,6 +98,10 @@ cite abbr { text-decoration: none; border-bottom: 1px dotted; cursor: help; }
 .abrir-leitor:hover { text-decoration: underline; }
 .leitor .navegacao-cap { margin: 12px 0 20px; }
 .leitor .credito-biblia { color: var(--suave); margin-bottom: 40px; }
+.grupo-voz { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seletor-voz { display: inline-flex; align-items: center; gap: 4px; color: var(--suave); }
+.seletor-voz[hidden] { display: none; }
+.seletor-voz select { font: inherit; font-size: .85rem; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); border-radius: 999px; padding: 6px 10px; max-width: 220px; cursor: pointer; }
 .acoes-cap { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .botao-leve { padding: 6px 14px; font-size: .88rem; }
 

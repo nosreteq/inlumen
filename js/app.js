@@ -108,17 +108,42 @@
     ? `<div class="aviso" lang="${I18N.atual}">🌐 ${esc(t('cap.semTraducao', { idioma: I18N.info().nome, original: I18N.nomeIdioma(idiomaConteudo) }))}</div>` : '';
 
   /* ---------- narração por voz (Web Speech API) ---------- */
+  /* As vozes vêm do navegador/sistema de quem acessa. Preferimos uma voz masculina (nomes conhecidos de
+   * vozes masculinas no Windows, macOS/iOS, Android e Edge), com tom grave e fala pausada, para soar como
+   * um narrador mais velho. A pessoa pode escolher outra voz no seletor ao lado de "Contar a história". */
+  const NOMES_MASC = 'daniel|antonio|ant[oô]nio|felipe|ricardo|duarte|humberto|donato|j[uú]lio|val[eé]rio|f[aá]bio|nicolau|cristiano|' +
+    'david|mark|guy|george|ryan|fred|alex|thomas|jorge|pablo|[aá]lvaro|diego|juan|henri|paul|claude|stefan|conrad|markus|' +
+    'luca|cosimo|pavel|dmitri|dmitry|ichiro|keita|kangkang|yunxi|yunyang|hemant|madhur|naayf|hamed|male|masculin[oa]?|homem';
+  const NOMES_FEM = 'female|feminin[oa]?|mulher|maria|luciana|francisca|heloisa|vit[oó]ria|joana|fernanda|raquel|thalita|leila|' +
+    'zira|hazel|susan|samantha|helena|elsa|google portugu[eê]s';
+  const casa = (lista) => new RegExp(`(?<!\\p{L})(?:${lista})(?!\\p{L})`, 'iu');
+  const RE_MASC = casa(NOMES_MASC), RE_FEM = casa(NOMES_FEM);
   const Voz = {
     ok: 'speechSynthesis' in window,
+    CHAVE: 'inlumen:voz',
+    TOM: 0.8,       // mais grave (1 = normal)
+    VELOCIDADE: 0.88, // mais pausada
+    /* vozes disponíveis para o idioma do texto (mesmo idioma-base: pt-BR, pt-PT…) */
+    vozes(lang) {
+      if (!this.ok) return [];
+      const base = lang.split('-')[0];
+      return speechSynthesis.getVoices().filter((v) => (v.lang || '').replace('_', '-').split('-')[0] === base);
+    },
+    preferida() { try { return localStorage.getItem(this.CHAVE) || ''; } catch (e) { return ''; } },
+    definir(nome) { try { nome ? localStorage.setItem(this.CHAVE, nome) : localStorage.removeItem(this.CHAVE); } catch (e) { /* ignora */ } },
+    /* pontua cada voz: masculina conhecida (+10), feminina conhecida (−10), mesmo idioma exato (+3) */
     vozPara(lang) {
-      const vs = speechSynthesis.getVoices(), base = lang.split('-')[0];
-      return vs.find((v) => v.lang === lang) || vs.find((v) => v.lang?.replace('_', '-').startsWith(base)) || null;
+      const vs = this.vozes(lang);
+      const escolhida = vs.find((v) => v.name === this.preferida());
+      if (escolhida) return escolhida;
+      const nota = (v) => (RE_MASC.test(v.name) ? 10 : 0) - (RE_FEM.test(v.name) ? 10 : 0) + ((v.lang || '').replace('_', '-') === lang ? 3 : 0);
+      return vs.slice().sort((a, b) => nota(b) - nota(a))[0] || null;
     },
     falar(texto, lang, aoTerminar) {
       if (!this.ok) { aoTerminar && setTimeout(aoTerminar, 7000); return; }
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(texto);
-      u.lang = lang; u.rate = 0.95;
+      u.lang = lang; u.rate = this.VELOCIDADE; u.pitch = this.TOM;
       const v = this.vozPara(lang); if (v) u.voice = v;
       u.onend = () => aoTerminar && aoTerminar();
       speechSynthesis.speak(u);
@@ -306,7 +331,11 @@
         <button class="botao" id="ant">${t('cap.anterior')}</button>
         <button class="botao primario" id="prox"></button>
         <div class="pontos" role="tablist">${cenas.map((_, i) => `<button role="tab" aria-label="${esc(t('cap.cena', { n: i + 1, total: cenas.length }))}" data-i="${i}"></button>`).join('')}</div>
-        <button class="botao" id="contar" title="${esc(t('cap.contarDica'))}">${t('cap.contar')}</button>
+        <span class="grupo-voz">
+          <button class="botao" id="contar" title="${esc(t('cap.contarDica'))}">${t('cap.contar')}</button>
+          <label class="seletor-voz" title="${esc(t('cap.voz'))}" hidden><span aria-hidden="true">🎙️</span>
+            <select id="voz" aria-label="${esc(t('cap.voz'))}"></select></label>
+        </span>
       </div>
       <div class="blocos"${lang}>
         ${cap.licao ? `<div class="bloco"><h3${attrsUI()}>${t('cap.refletir')}</h3><p>${esc(cap.licao)}</p></div>` : ''}
@@ -326,6 +355,23 @@
     const btnAnt = app.querySelector('#ant'), btnProx = app.querySelector('#prox'), btnContar = app.querySelector('#contar');
     const contador = app.querySelector('.contador');
     const chk = app.querySelector('#lido');
+    // seletor de voz: lista as vozes do aparelho para o idioma do texto (carregam de forma assíncrona)
+    const selVoz = app.querySelector('#voz'), rotVoz = app.querySelector('.seletor-voz');
+    function preencherVozes() {
+      const vs = Voz.vozes(idioma);
+      rotVoz.hidden = !vs.length;
+      if (!vs.length) return;
+      const auto = Voz.vozPara(idioma);
+      selVoz.innerHTML = `<option value="">${esc(t('cap.vozAuto'))}${auto && !Voz.preferida() ? ' · ' + esc(auto.name) : ''}</option>` +
+        vs.map((v) => `<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');
+      selVoz.value = vs.some((v) => v.name === Voz.preferida()) ? Voz.preferida() : '';
+    }
+    if (Voz.ok) { preencherVozes(); speechSynthesis.addEventListener('voiceschanged', preencherVozes); }
+    selVoz.onchange = () => {
+      Voz.definir(selVoz.value);
+      preencherVozes();
+      if (contando) { Voz.parar(); narrarAtual(); } // aplica a nova voz já na cena atual
+    };
     let atual = 0, contando = false;
 
     function mostrar(i) {
@@ -402,7 +448,7 @@
       if (rtl) dx = -dx;
       if (Math.abs(dx) > 50) { pararContar(); dx < 0 ? avancar() : mostrar(atual - 1); }
     });
-    limparCapitulo = () => { document.removeEventListener('keydown', teclas); pararContar(); };
+    limparCapitulo = () => { document.removeEventListener('keydown', teclas); if (Voz.ok) speechSynthesis.removeEventListener('voiceschanged', preencherVozes); pararContar(); };
     const cenaInicial = parseInt(params.get('cena'), 10);
     mostrar(cenaInicial >= 1 ? cenaInicial - 1 : 0);
   }

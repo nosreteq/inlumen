@@ -30,13 +30,26 @@ O workflow `.github/workflows/pages.yml` valida todo PR para a `main` e, após o
    git fetch origin main && git merge --no-edit origin/main
    ```
 
-5. **Pull request** para a `main` (ferramenta `mcp__github__create_pull_request`), com resumo, mudanças e testes realizados.
+5. **Pull request** para a `main`, com resumo, mudanças e testes realizados. O GitHub é acessado pelo `gh api` (REST; os comandos `gh pr`/`gh issue` não funcionam neste ambiente). Escreva o corpo num arquivo no scratchpad e:
+   ```bash
+   gh api repos/nosreteq/inlumen/pulls -f title="vX.Y.Z: …" -f head=<branch> -f base=main -F body=@/caminho/corpo.md --jq '.number, .html_url'
+   ```
 
-6. **Aguardar o CI do PR:** consulte as execuções com `mcp__github__actions_list` (`list_workflow_runs`, evento `pull_request`) e confira se o `head_sha` é o do último commit. Não use `sleep` solto; espere com um comando em segundo plano.
+6. **Aguardar o CI do PR**, conferindo se é o do último commit (`git rev-parse HEAD`). Não use `sleep` solto; espere com um comando em segundo plano:
+   ```bash
+   gh api repos/nosreteq/inlumen/commits/<sha>/check-runs --jq '.check_runs[] | .name + ": " + .status + " " + (.conclusion // "")'
+   ```
 
-7. **Merge**, somente se o CI passou e o usuário pediu: `mcp__github__merge_pull_request` com `merge_method: "merge"` e `expectedHeadSha` do último commit.
+7. **Merge**, somente se o CI passou e o usuário pediu, travado no último commit:
+   ```bash
+   gh api -X PUT repos/nosreteq/inlumen/pulls/<n>/merge -f merge_method=merge -f sha=<sha> --jq '.merged, .message'
+   ```
 
-8. **Acompanhar o deploy:** a execução `push` na `main` tem os jobs `validar` → `empacotar` (upload do artefato) → `publicar` (deploy). Liste os jobs com `list_workflow_jobs`.
+8. **Acompanhar o deploy:** a execução `push` na `main` tem os jobs `validar` → `empacotar` (upload do artefato) → `publicar` (deploy). Acompanhe com:
+   ```bash
+   gh api "repos/nosreteq/inlumen/actions/runs?branch=main&event=push&per_page=1" --jq '.workflow_runs[0] | .id, .status, .conclusion'
+   gh api repos/nosreteq/inlumen/actions/runs/<run_id>/jobs --jq '.jobs[] | .name + ": " + .status + " " + (.conclusion // "")'
+   ```
 
 9. **Conferir o site:** confirme que os arquivos novos respondem com 200 (pode levar 1 a 2 minutos após o deploy):
    ```bash
@@ -48,8 +61,8 @@ O workflow `.github/workflows/pages.yml` valida todo PR para a `main` e, após o
 | Sintoma | Causa provável | Ação |
 |---|---|---|
 | Job `publicar` falha em segundos, **sem passos e sem log** | Regra de proteção do ambiente `github-pages` não permite a branch | Pedir ao usuário: Settings → Environments → `github-pages` → Deployment branches → incluir `main` |
-| `deploy-pages` falha com "Fetching artifact metadata failed" ou "No artifacts named github-pages" | Instabilidade transitória do GitHub: o artefato ainda não estava visível | Disparar um **run novo**: `mcp__github__actions_run_trigger` com `run_workflow`, `workflow_id: "pages.yml"`, `ref: "main"`. **Não** use `rerun_failed_jobs`: o rerun envia um 2º artefato no mesmo run e falha com "Multiple artifacts named github-pages" |
-| "Multiple artifacts named github-pages" | Foi usado rerun no mesmo run | Disparar um run novo com `run_workflow`, como acima |
-| `validar` falha | Erro real de conteúdo ou código | Ler o log (`mcp__github__get_job_logs`), corrigir localmente e repetir a partir do passo 1 |
+| `deploy-pages` falha com "Fetching artifact metadata failed" ou "No artifacts named github-pages" | Instabilidade transitória do GitHub: o artefato ainda não estava visível | Disparar um **run novo**: `gh api -X POST repos/nosreteq/inlumen/actions/workflows/pages.yml/dispatches -f ref=main`. **Não** reexecute o job no mesmo run (rerun): o rerun envia um 2º artefato no mesmo run e falha com "Multiple artifacts named github-pages" |
+| "Multiple artifacts named github-pages" | Foi usado rerun no mesmo run | Disparar um run novo (`dispatches`), como acima |
+| `validar` falha | Erro real de conteúdo ou código | Ler o log (`gh api repos/nosreteq/inlumen/actions/jobs/<job_id>/logs | tail -50`), corrigir localmente e repetir a partir do passo 1 |
 
 Ao terminar, informe ao usuário o link do PR, o resultado do CI e do deploy e o link do site.

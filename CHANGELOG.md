@@ -9,6 +9,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 Cada pull request que muda o portal acrescenta uma nova versão no topo.
 
+## [0.7.0] - 2026-12-04
+
+### Adicionado
+- **Seletor de voz da narração** ao lado de "Contar a história": lista as vozes do aparelho para o idioma da história, e a escolha fica salva no navegador.
+
+### Alterado
+- **Narração com voz de narrador mais velho:**
+  - a escolha automática prefere uma voz masculina quando o aparelho tem uma (ex.: Daniel e Antonio no Windows/Edge, Felipe no macOS/iOS);
+  - o tom ficou mais grave (0,8) e a fala mais pausada (0,88).
+  - Sem voz masculina disponível, usa a voz do idioma com o mesmo tom grave.
+- Skill `publicar`: passou a usar `gh api` (REST) no lugar das ferramentas do GitHub desativadas.
+
 ## [0.6.0] - 2026-11-25
 
 ### Adicionado
