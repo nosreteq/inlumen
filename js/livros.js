@@ -92,6 +92,7 @@ window.BIBLIA = (function () {
   const DISPONIVEIS = {
     genesis: ['pt-BR'],
     exodo: ['pt-BR'],
+    levitico: ['pt-BR'],
   };
 
   const livros = L.map(([id, nome, abrev, capitulos, secao, resumo], i) => ({

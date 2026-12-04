@@ -175,8 +175,8 @@ window.ILUSTRA = (function () {
         <g class="a-balancar"><circle cx="0" cy="-110" r="44" fill="${c}"/><circle cx="-32" cy="-86" r="30" fill="${c}"/><circle cx="32" cy="-88" r="30" fill="${c}"/><circle cx="0" cy="-140" r="28" fill="${c}"/>${frutos}</g>`;
     },
     palmeira: () => `<path d="M0 0 Q-6 -60 6 -130" stroke="#8a6234" stroke-width="10" fill="none"/>
-      <g class="a-balancar" transform="translate(6 -130)" fill="#3f9a4a">
-      <path d="M0 0 Q-40 -20 -70 10 Q-40 -5 0 0"/><path d="M0 0 Q40 -20 70 10 Q40 -5 0 0"/><path d="M0 0 Q-30 -40 -50 -40 Q-25 -20 0 0"/><path d="M0 0 Q30 -40 55 -38 Q25 -20 0 0"/><path d="M0 0 Q0 -40 -6 -55 Q6 -30 0 0"/></g>`,
+      <g transform="translate(6 -130)"><g class="a-balancar" fill="#3f9a4a">
+      <path d="M0 0 Q-40 -20 -70 10 Q-40 -5 0 0"/><path d="M0 0 Q40 -20 70 10 Q40 -5 0 0"/><path d="M0 0 Q-30 -40 -50 -40 Q-25 -20 0 0"/><path d="M0 0 Q30 -40 55 -38 Q25 -20 0 0"/><path d="M0 0 Q0 -40 -6 -55 Q6 -30 0 0"/></g></g>`,
     flores: (o) => {
       const r = rnd(o.semente || 11), w = o.w || 300, cores = ['#ff6b8a', '#ffd23f', '#ffffff', '#c38cff', '#ff9f43'];
       return Array.from({ length: o.n || 14 }, () => {
@@ -188,8 +188,8 @@ window.ILUSTRA = (function () {
       const n = o.n || 7, seco = o.seco, c = seco ? '#9a7a4a' : '#e7b53a';
       return Array.from({ length: n }, (_, i) => {
         const x = (i - (n - 1) / 2) * 12;
-        return `<g transform="translate(${x} 0)" class="a-balancar" style="animation-delay:${i * 0.15}s"><path d="M0 0 V-70" stroke="${seco ? '#8a6a3a' : '#c99a2a'}" stroke-width="2"/>
-          ${Array.from({ length: seco ? 3 : 6 }, (_, k) => `<ellipse cx="${k % 2 ? 4 : -4}" cy="${-70 - k * 7}" rx="${seco ? 2 : 4}" ry="${seco ? 4 : 6}" fill="${c}"/>`).join('')}</g>`;
+        return `<g transform="translate(${x} 0)"><g class="a-balancar" style="animation-delay:${i * 0.15}s"><path d="M0 0 V-70" stroke="${seco ? '#8a6a3a' : '#c99a2a'}" stroke-width="2"/>
+          ${Array.from({ length: seco ? 3 : 6 }, (_, k) => `<ellipse cx="${k % 2 ? 4 : -4}" cy="${-70 - k * 7}" rx="${seco ? 2 : 4}" ry="${seco ? 4 : 6}" fill="${c}"/>`).join('')}</g></g>`;
       }).join('');
     },
     feixe: (o) => `<g transform="rotate(${o.curvado ? 25 : 0} 0 0)"><g fill="#e7b53a">${[-14, -7, 0, 7, 14].map((x) => `<path d="M${x / 2} 0 L${x} -70" stroke="#c99a2a" stroke-width="3"/><ellipse cx="${x}" cy="-76" rx="5" ry="10"/>`).join('')}</g><rect x="-12" y="-40" width="24" height="7" fill="#a0702a"/></g>`,
@@ -303,6 +303,16 @@ window.ILUSTRA = (function () {
     candelabro: () => { const arco = (r) => `<path d="M${-r} -110 Q${-r} -60 0 -60 Q${r} -60 ${r} -110" stroke="#d9a520" stroke-width="6" fill="none"/>`;
       return `<path d="M-28 0 H28 L16 -12 H-16Z" fill="#d9a520"/><rect x="-3" y="-120" width="6" height="110" fill="#d9a520"/>${[22, 44, 66].map(arco).join('')}
         <g class="a-tremer">${[-66, -44, -22, 0, 22, 44, 66].map((x) => `<ellipse cx="${x}" cy="-122" rx="5" ry="10" fill="#ffc83a"/><ellipse cx="${x}" cy="-119" rx="2.5" ry="5" fill="#fff6b0"/>`).join('')}</g>`; },
+
+    /* ----- Levítico ----- */
+    cabana: () => `<path d="M-70 0 V-80 M70 0 V-80 M-70 -80 H70" stroke="#7a5230" stroke-width="7" stroke-linecap="round"/>
+      <g class="a-balancar" fill="#4f9a3a">${[-60, -36, -12, 12, 36, 60].map((x, i) => `<ellipse cx="${x}" cy="${-88 - (i % 2) * 6}" rx="20" ry="11" transform="rotate(${i % 2 ? 18 : -18} ${x} -88)"/>`).join('')}</g>
+      <path d="M-62 -78 Q0 -64 62 -78" stroke="#3f7a2a" stroke-width="4" fill="none"/><path d="M-58 0 V-72 M58 0 V-72" stroke="#5a8a3a" stroke-width="3" stroke-dasharray="6 6"/>`,
+    trombeta: () => `<path d="M-40 0 Q-30 -30 0 -38 Q26 -44 40 -70 L48 -62 Q36 -34 6 -26 Q-22 -18 -32 6Z" fill="#d8c08a" stroke="#9a8050" stroke-width="2"/>
+      <ellipse cx="44" cy="-66" rx="7" ry="12" transform="rotate(40 44 -66)" fill="#b89a60"/><g class="a-pulsar" stroke="#e8c25a" stroke-width="2" fill="none"><path d="M60 -84 q10 -6 18 2"/><path d="M64 -96 q14 -8 24 4"/></g>`,
+    balanca: () => `<path d="M0 0 V-90 M-14 0 H14 M-60 -84 H60" stroke="#8a6a3a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-60 -84 L-78 -40 M-60 -84 L-42 -40 M60 -84 L42 -40 M60 -84 L78 -40" stroke="#8a6a3a" stroke-width="1.5"/>
+      <path d="M-80 -40 Q-60 -26 -40 -40Z M40 -40 Q60 -26 80 -40Z" fill="#d9a520" stroke="#a87410"/><circle cy="-92" r="5" fill="#d9a520"/>`,
 
     fala: (o) => {
       const t = esc(o.texto || ''), linhas = t.split('\n'), w = Math.max(...linhas.map((l) => l.length)) * 9.4 + 28, h = linhas.length * 22 + 16;
